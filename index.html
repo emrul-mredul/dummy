@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form Format</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .form-container { max-width: 600px; margin: auto; border: 1px solid #ccc; padding: 20px; border-radius: 5px; }
+        .input-horizontal-group { display: flex; align-items: center; gap: 15px; margin-bottom: 15px; }
+        .input-unit { display: flex; align-items: center; flex-grow: 1; }
+        input[type="number"] { padding: 8px; border: 1px solid #ccc; border-radius: 4px; width: 80px; margin-right: 5px; }
+        .label-right { font-weight: bold; white-space: nowrap; }
+        .button-group { display: flex; gap: 10px; }
+        button { padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; }
+        #calculateBtn { background-color: #007bff; color: white; }
+        #confirmationSection { margin-top: 15px; display: none; }
+        #confirmBtn { background-color: #28a745; color: white; }
+        #resetBtn { background-color: #dc3545; color: white; }
+        .result-area { margin-top: 20px; padding: 15px; border-radius: 5px; }
+        #calculatedArea { border: 1px solid #4CAF50; background-color: #e8f5e9; display: none; }
+        #finalConfirmedArea { border: 1px solid #007bff; background-color: #eaf2ff; display: none; }
+        #totalSumFormatted, #totalSumWritten, #finalMessageFormatted, #finalMessageWritten { font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="form-container">
+    <h4>"সদস্যের (অথবা পরিবারের) সকল প্রধান/মূল আয়ের উৎস (ব্যবসা/চাকরি ইত্যাদি) থেকে মোট মাসিক আয় আনুমানিকভাবে কত?  (আয়ের টাকার পরিমাণ মাসিক হারে লিখুন)"</h4>
+    <form id="valueForm">
+        <div class="input-horizontal-group">
+            <div class="input-unit">
+                <input type="number" id="box1" min="0" max="99" value="0" required> 
+                <span class="label-right">লক্ষ</span>
+            </div>
+            <div class="input-unit">
+                <input type="number" id="box2" min="0" max="99" value="0" required>
+                <span class="label-right">হাজার</span>
+            </div>
+            <div class="input-unit">
+                <input type="number" id="box3" min="0" max="999" value="0" required>
+                <span class="label-right">টাকা</span>
+            </div>
+        </div>
+        
+        <div class="button-group">
+            <button type="submit" id="calculateBtn">Show Total Value</button>
+        </div>
+    </form>
+</div>
+
+<div id="calculatedArea" class="result-area">
+    <p><strong>Total Calculated Amount:</strong></p>
+    <p id="totalSumFormatted"></p>
+    <p id="totalSumWritten"></p>
+    <div id="confirmationSection">
+        <p>Is this amount correct?</p>
+        <button id="confirmBtn">Yes (Correct)</button>
+        <button id="resetBtn">No (Incorrect/Start Over)</button>
+    </div>
+</div>
+
+<div id="finalConfirmedArea" class="result-area">
+    <p><strong>Confirmed Amount:</strong></p>
+    <p id="finalMessageFormatted"></p>
+    <p id="finalMessageWritten"></p>
+    <button id="restartFinalBtn">Start Over</button>
+</div>
+
+<script>
+
+    function amountToWords(lakh, hajaar, taka) {
+        let result = "";
+
+        if (lakh > 0) {
+            result += `${lakh} লক্ষ `;
+        }
+        if (hajaar > 0) {
+            result += `${hajaar} হাজার `;
+        }
+        if (taka > 0) {
+            result += `${taka} `;
+        }
+
+        if (result === "") {
+            return "শূন্য টাকা";
+        }
+
+        return result.trim() + " টাকা";
+    }
+
+
+ 
+    const valueForm = document.getElementById('valueForm');
+    const calculatedArea = document.getElementById('calculatedArea');
+    const totalSumFormatted = document.getElementById('totalSumFormatted');
+    const totalSumWritten = document.getElementById('totalSumWritten');
+    const confirmationSection = document.getElementById('confirmationSection');
+    const finalConfirmedArea = document.getElementById('finalConfirmedArea');
+    const finalMessageFormatted = document.getElementById('finalMessageFormatted');
+    const finalMessageWritten = document.getElementById('finalMessageWritten');
+    
+    const confirmBtn = document.getElementById('confirmBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const restartFinalBtn = document.getElementById('restartFinalBtn');
+
+    let finalCalculatedAmount = 0;
+    let finalWrittenAmount = "";
+
+    function resetForm() {
+        valueForm.reset();
+        document.getElementById('box1').value = "0";
+        document.getElementById('box2').value = "0";
+        document.getElementById('box3').value = "0";
+        calculatedArea.style.display = 'none';
+        finalConfirmedArea.style.display = 'none';
+        confirmationSection.style.display = 'none';
+    }
+
+    valueForm.addEventListener('submit', function(event) {
+        event.preventDefault();
+
+        const val1 = parseFloat(document.getElementById('box1').value) || 0;
+        const val2 = parseFloat(document.getElementById('box2').value) || 0;
+        const val3 = parseFloat(document.getElementById('box3').value) || 0;
+
+        finalCalculatedAmount = (val1 * 100000) + (val2 * 1000) + (val3 * 1);
+        finalWrittenAmount = amountToWords(val1, val2, val3); // Get the written description
+
+        const formattedTotal = finalCalculatedAmount.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+
+        totalSumFormatted.textContent = `Formatted: ${formattedTotal}`;
+        totalSumWritten.textContent = `Written: ${finalWrittenAmount}`;
+        
+        calculatedArea.style.display = 'block';
+        confirmationSection.style.display = 'block';
+    });
+
+    confirmBtn.addEventListener('click', function() {
+        finalConfirmedArea.style.display = 'block';
+        calculatedArea.style.display = 'none';
+        const formattedTotal = finalCalculatedAmount.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+
+        finalMessageFormatted.textContent = `Formatted: ${formattedTotal}`;
+        finalMessageWritten.textContent = `Written: ${finalWrittenAmount}`;
+    });
+
+    resetBtn.addEventListener('click', function() { resetForm(); });
+    restartFinalBtn.addEventListener('click', function() { resetForm(); });
+    
+    resetForm();
+</script>
+
+</body>
+</html>
